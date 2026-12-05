@@ -86,6 +86,10 @@ export class UI {
     this.el.upgrade.classList.remove('hidden');
   }
 
+  highlightCard(index) {
+    [...this.el.cards.children].forEach((c, i) => c.classList.toggle('selected', i === index));
+  }
+
   hideUpgrades() { this.el.upgrade.classList.add('hidden'); }
   showPause(on) { this.el.pause.classList.toggle('hidden', !on); }
 

@@ -6,15 +6,16 @@
 
 ![Neon Drift gameplay](docs/screenshot.png)
 
-Survive increasingly dense waves of enemies, pick one of three upgrades after every wave, and take on a boss every fifth wave. Chain kills to build a score multiplier, and dash through danger while you're invulnerable. It plays on desktop (mouse + keyboard) and on mobile (virtual joystick + auto-aim).
+Survive increasingly dense waves of enemies, pick one of three upgrades after every wave, and take on a boss every fifth wave. Chain kills to build a score multiplier, and dash through danger while you're invulnerable. It plays on desktop (mouse + keyboard), with a gamepad (twin-stick), and on mobile (virtual joystick + auto-aim).
 
 ## Features
 
-- **Five enemy archetypes plus a boss**, each with its own steering behaviour: homing chasers, sine-wave weavers, tanks that split on death, ranged shooters that kite you, and a two-phase boss with radial bullet patterns and minion summons.
+- **Seven enemy archetypes plus a boss**, each with its own behaviour: homing chasers, sine-wave weavers, tanks that split on death, ranged shooters that kite you, chargers that lock on and telegraph a dash, mine layers whose mines burst into bullet rings, and a two-phase boss with radial bullet patterns and minion summons.
 - **Roguelike build crafting**: 12 upgrades (split shot, piercing rounds, orbital drones, dash shockwave and more), with stack caps and conditional offers.
 - **Budget-based wave director**: each wave "buys" enemies from an unlocked pool, so difficulty ramps up smoothly and every run is different.
 - **Game feel**: screen shake, hit-stop slow motion, particles, shockwave rings, spawn telegraphs, floating score text, and an additive-blended neon glow without expensive `shadowBlur`.
 - **Synthesized audio**: every sound effect is generated at runtime with the Web Audio API (oscillators and filtered noise), so there are zero audio files.
+- **Gamepad support**: twin-stick controls through the Gamepad API, with D-pad navigation for upgrade cards.
 - **Responsive and mobile-ready**: high-DPI canvas, touch joystick, auto-aim, and safe-area-aware HUD.
 - **Persistence**: high score, mute and autofire settings are saved in `localStorage`.
 
@@ -22,13 +23,13 @@ Survive increasingly dense waves of enemies, pick one of three upgrades after ev
 
 ## Controls
 
-| Action | Desktop | Mobile |
-| --- | --- | --- |
-| Move | `WASD` / arrow keys | Drag on the left half |
-| Aim and fire | Mouse (hold to fire) or `F` for autofire | Automatic |
-| Dash | `Space` / `Shift` | Tap the right half |
-| Pick upgrade | Click or `1` `2` `3` | Tap |
-| Pause / mute | `Esc` / `M` | HUD buttons |
+| Action | Desktop | Gamepad | Mobile |
+| --- | --- | --- | --- |
+| Move | `WASD` / arrow keys | Left stick | Drag on the left half |
+| Aim and fire | Mouse (hold to fire) or `F` for autofire | Right stick (or RT/RB) | Automatic |
+| Dash | `Space` / `Shift` | A / LB | Tap the right half |
+| Pick upgrade | Click, `1` `2` `3`, or arrows + `Enter` | D-pad + A | Tap |
+| Pause / mute | `Esc` / `M` | Start | HUD buttons |
 
 ## Architecture
 
@@ -40,7 +41,7 @@ src/
 ├── waves.js      wave director (pure, unit tested)
 ├── upgrades.js   upgrade pool and roll logic (pure, unit tested)
 ├── particles.js  particles, shockwave rings, floating text
-├── input.js      unified keyboard, mouse and touch input
+├── input.js      unified keyboard, mouse, touch and gamepad input
 ├── audio.js      Web Audio sound synthesizer
 ├── ui.js         DOM overlay: HUD, menus, banners
 └── utils.js      math and drawing helpers

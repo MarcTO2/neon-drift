@@ -93,6 +93,14 @@ export class Game {
     this.state = 'upgrade';
     this.choices = rollUpgrades(this.taken, this.player, 3);
     this.ui.showUpgrades(this.choices, this.wave, (i) => this.pickUpgrade(i));
+    this.upgradeIndex = Math.floor(this.choices.length / 2);
+    this.ui.highlightCard(this.upgradeIndex);
+  }
+
+  selectUpgrade(delta) {
+    const n = this.choices.length;
+    this.upgradeIndex = (this.upgradeIndex + delta + n) % n;
+    this.ui.highlightCard(this.upgradeIndex);
   }
 
   pickUpgrade(i) {
@@ -149,6 +157,20 @@ export class Game {
     this.sfx.enemyShoot();
   }
 
+  layMine(x, y) {
+    this.newEnemies.push(spawnEnemy('mine', x, y, this.wave));
+    this.particles.ring(x, y, ENEMY_TYPES.mine.color, 30, 0.3, 2);
+  }
+
+  detonateMine(e) {
+    e.dead = true;
+    const n = 8;
+    for (let i = 0; i < n; i++) this.fireEnemyBullet(e.x, e.y, e.rot + (i / n) * TAU, 210, e.color);
+    this.particles.burst(e.x, e.y, e.color, 18, 260, 0.5);
+    this.particles.ring(e.x, e.y, e.color, 70, 0.35, 3);
+    this.sfx.explode(false);
+  }
+
   queueSpawn(type, x, y) {
     this.spawns.push({
       type,
@@ -175,6 +197,7 @@ export class Game {
   update(rawDt) {
     const inp = this.input;
     this.time += rawDt;
+    inp.pollGamepad();
 
     if (inp.wasPressed('KeyM')) this.ui.setMuted(this.sfx.toggle());
     if (inp.wasPressed('KeyF')) this.ui.setAutofire(this.toggleAutofire());
@@ -182,16 +205,20 @@ export class Game {
     switch (this.state) {
       case 'title':
       case 'over':
-        if (inp.wasPressed('Enter') && (this.state === 'title' || this.ui.gameOverVisible())) this.start();
+        if (inp.wasPressed('Enter', 'Pad0', 'Pad9') && (this.state === 'title' || this.ui.gameOverVisible())) this.start();
         break;
       case 'playing':
-        if (inp.wasPressed('Escape', 'KeyP')) this.setPaused(true);
+        if (inp.wasPressed('Escape', 'KeyP', 'Pad9')) this.setPaused(true);
         break;
       case 'paused':
-        if (inp.wasPressed('Escape', 'KeyP', 'Enter')) this.setPaused(false);
+        if (inp.wasPressed('Escape', 'KeyP', 'Enter', 'Pad9', 'Pad0')) this.setPaused(false);
         break;
       case 'upgrade':
         ['Digit1', 'Digit2', 'Digit3'].forEach((k, i) => { if (inp.wasPressed(k)) this.pickUpgrade(i); });
+        if (this.state !== 'upgrade') break;
+        if (inp.wasPressed('ArrowLeft', 'KeyA', 'Pad14')) this.selectUpgrade(-1);
+        if (inp.wasPressed('ArrowRight', 'KeyD', 'Pad15')) this.selectUpgrade(1);
+        if (inp.wasPressed('Enter', 'Pad0')) this.pickUpgrade(this.upgradeIndex);
         break;
     }
 
@@ -226,7 +253,7 @@ export class Game {
     }
 
     p.dashCd = Math.max(0, p.dashCd - dt);
-    if ((inp.wasPressed('Space', 'ShiftLeft', 'ShiftRight') || inp.dashTap) && p.dashCd <= 0) {
+    if ((inp.wasPressed('Space', 'ShiftLeft', 'ShiftRight', 'Pad0', 'Pad4') || inp.dashTap) && p.dashCd <= 0) {
       let dx = mv.x;
       let dy = mv.y;
       if (!dx && !dy) { dx = Math.cos(p.angle); dy = Math.sin(p.angle); }
@@ -245,7 +272,12 @@ export class Game {
 
     // --- aim & fire
     let firing;
-    if (inp.usingTouch) {
+    if (inp.usingPad) {
+      const aim = inp.padAim();
+      if (aim !== null) p.angle = aim;
+      else if (mv.x || mv.y) p.angle = Math.atan2(mv.y, mv.x);
+      firing = aim !== null || (inp.pad && inp.pad.fire) || this.autofire;
+    } else if (inp.usingTouch) {
       const target = this.nearestEnemy(p, s.range);
       if (target) p.angle = angleTo(p, target);
       firing = !!target;

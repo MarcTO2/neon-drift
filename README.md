@@ -2,7 +2,7 @@
 
 **A neon arena survival shooter with roguelike upgrades. Built from scratch with vanilla JavaScript and Canvas 2D: no engine, no framework, no assets.**
 
-### ▶ [Play it here](https://marcto2.github.io/neon-drift/)
+### ▶ [Play it here!](https://marcto2.github.io/neon-drift/)
 
 ![Neon Drift gameplay](docs/screenshot.png)
 

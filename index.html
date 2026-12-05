@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>Neon Drift — arcade survival shooter</title>
+  <meta name="description" content="Neon Drift: a fast, juicy neon arena shooter with roguelike upgrades, boss waves and synthesized audio. Built with vanilla JavaScript and Canvas." />
+  <meta name="theme-color" content="#05060f" />
+  <meta property="og:title" content="Neon Drift" />
+  <meta property="og:description" content="Survive endless neon waves, pick roguelike upgrades, and take down bosses. Plays in the browser on desktop and mobile." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="docs/screenshot.png" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 27 27 16 21 5 27Z' fill='none' stroke='%233df5ff' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="game" aria-label="Neon Drift game canvas"></canvas>
+  <div id="damage" aria-hidden="true"></div>
+
+  <!-- HUD -->
+  <header id="hud" class="hidden">
+    <div class="hud-left">
+      <div id="score">0</div>
+      <div id="hud-best"></div>
+    </div>
+    <div class="hud-center">
+      <div id="wave">Wave 1</div>
+      <div id="combo"></div>
+    </div>
+    <div class="hud-right">
+      <div id="hull" aria-label="Hull"></div>
+      <div class="dash" title="Dash"><div id="dash-fill"></div></div>
+      <div class="buttons">
+        <button id="btn-auto" class="icon-btn" title="Toggle autofire (F)" aria-pressed="false">AUTO</button>
+        <button id="btn-mute" class="icon-btn" title="Mute (M)" aria-pressed="false">🔊</button>
+        <button id="btn-pause" class="icon-btn" title="Pause (Esc)">❚❚</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="banner" aria-live="polite"></div>
+
+  <!-- Title -->
+  <section id="title" class="overlay">
+    <div class="panel">
+      <h1 class="logo">NEON<span>DRIFT</span></h1>
+      <p class="tagline">Survive the waves. Build your ship. Drift through the neon.</p>
+      <button id="btn-start" class="primary">Play</button>
+      <p id="title-best" class="muted"></p>
+      <div class="controls">
+        <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Move</span></div>
+        <div><kbd>Mouse</kbd><span>Aim &amp; hold to fire</span></div>
+        <div><kbd>Space</kbd><span>Dash (invulnerable)</span></div>
+        <div><kbd>F</kbd><span>Toggle autofire</span></div>
+        <div><kbd>Esc</kbd><span>Pause</span></div>
+        <div class="touch-only"><kbd>Left thumb</kbd><span>Move · auto-aim · tap right to dash</span></div>
+      </div>
+    </div>
+    <footer class="credit"><a href="https://github.com/MarcTO2/neon-drift" target="_blank" rel="noopener">Source on GitHub</a></footer>
+  </section>
+
+  <!-- Upgrade picker -->
+  <section id="upgrade" class="overlay hidden">
+    <div class="panel wide">
+      <p id="upgrade-wave" class="eyebrow"></p>
+      <h2>Choose an upgrade</h2>
+      <div id="cards"></div>
+    </div>
+  </section>
+
+  <!-- Pause -->
+  <section id="pause" class="overlay hidden">
+    <div class="panel">
+      <h2>Paused</h2>
+      <button id="btn-resume" class="primary">Resume</button>
+      <p class="muted">Press <kbd>Esc</kbd> to resume · <kbd>M</kbd> to mute</p>
+    </div>
+  </section>
+
+  <!-- Game over -->
+  <section id="over" class="overlay hidden">
+    <div class="panel">
+      <p id="over-new" class="eyebrow glow hidden">New high score!</p>
+      <h2>Ship destroyed</h2>
+      <div id="over-stats" class="stats"></div>
+      <div class="row">
+        <button id="btn-retry" class="primary">Play again</button>
+        <button id="btn-share" class="ghost">Share score</button>
+      </div>
+      <p class="muted">Press <kbd>Enter</kbd> to restart</p>
+    </div>
+  </section>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
